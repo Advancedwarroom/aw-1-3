@@ -129,8 +129,9 @@ private void CreateMemberControl(object target, string name, Type memberType, Fu
 
 private Control CreateEditorForType(Type propType, object value, Func<object> getter, Action<object> onChanged, string fieldName = null)
 {
-        if (fieldName == "unitAmmoKindEnabled" && value is bool[] ammoSelection)
-            return CreateWeaponAmmoSelectionEditor(ammoSelection, selected => onChanged(selected));
+        if (fieldName == "unitAmmoKindEnabled" && value is Godot.Collections.Array<bool> ammoSelection)
+            return CreateWeaponAmmoSelectionEditor(ammoSelection.ToArray(),
+                selected => onChanged(new Godot.Collections.Array<bool>(selected)));
         if (fieldName == "unitAmmoDeltaPerTurn" && value is int[] ammoDeltas)
             return CreateWeaponAmmoDeltaEditor(ammoDeltas, deltas => onChanged(deltas));
 

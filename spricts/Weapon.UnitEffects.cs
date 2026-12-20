@@ -16,7 +16,7 @@ public partial class Weapon
     [Export] public int unitVisionDelta = 0;
     [Export] public int unitFuelDeltaPerTurn = 0;
     [Export] public bool unitFuelCanOverMax = false;
-    [Export] public bool[] unitAmmoKindEnabled = new bool[Infantry.AllAmmoKinds.Length];
+    [Export] public Godot.Collections.Array<bool> unitAmmoKindEnabled = new(new bool[Infantry.AllAmmoKinds.Length]);
     [Export] public int[] unitAmmoDeltaPerTurn = new int[Infantry.AllAmmoKinds.Length];
 
     public bool AffectsUnit(Infantry unit)
@@ -60,7 +60,7 @@ public static class WeaponUnitEffectRuntime
             int count = Infantry.AllAmmoKinds.Length;
             for (int i = 0; i < count; i++)
             {
-                bool selected = weapon.unitAmmoKindEnabled != null && i < weapon.unitAmmoKindEnabled.Length
+                bool selected = weapon.unitAmmoKindEnabled != null && i < weapon.unitAmmoKindEnabled.Count
                     && weapon.unitAmmoKindEnabled[i];
                 int delta = weapon.unitAmmoDeltaPerTurn != null && i < weapon.unitAmmoDeltaPerTurn.Length
                     ? weapon.unitAmmoDeltaPerTurn[i] : 0;
