@@ -1,0 +1,6 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://asscets/Weapons/Satellites/satellite_blackonyx.png" id="sat"]
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": ExtResource("sat")}], "loop": true, "name": &"AttackSatellite1", "speed": 6.0}, {"frames": [{"duration": 1.0, "texture": ExtResource("sat")}], "loop": true, "name": &"AttackSatellite2", "speed": 6.0}]

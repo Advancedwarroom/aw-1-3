@@ -1,0 +1,25 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPort0.png" id="1"]
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPort1.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPort2.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPortBlue1.png" id="4"]
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPortBlue2.png" id="5"]
+
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPort0_light.png" id="n0"]
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPort1_light.png" id="n1"]
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPort2_light.png" id="n2"]
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPortBlue1_light.png" id="n3"]
+[ext_resource type="Texture2D" path="res://art/TempPort/TemporaryPortBlue2_light.png" id="n4"]
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": ExtResource("1")}, {"duration": 1.0, "texture": ExtResource("n0")}],
+"loop": true, "name": &"P0Port", "speed": 1.5
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("2")}, {"duration": 1.0, "texture": ExtResource("3")}, {"duration": 1.0, "texture": ExtResource("n2")}],
+"loop": true, "name": &"portteam1", "speed": 1.5
+}, {
+"frames": [{"duration": 1.0, "texture": ExtResource("4")}, {"duration": 1.0, "texture": ExtResource("5")}, {"duration": 1.0, "texture": ExtResource("n4")}],
+"loop": true, "name": &"portteam2", "speed": 1.5
+}]

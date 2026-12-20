@@ -1,0 +1,50 @@
+{
+ "id": "drake",
+ "name": "Drake",
+ "army": "GE",
+ "bio": "A big-hearted former pirate who hates fighting. Also a great surfer.",
+ "copName": "Tsunami",
+ "scopName": "Typhoon",
+ "powerStars": 4,
+ "superStars": 3,
+ "zoneRange": -1,
+ "coUnits": [
+  "Submarine"
+ ],
+ "modules": [
+  {
+   "module": 2,
+   "name": "防御加成",
+   "duration": "turns",
+   "durationTurns": 1,
+   "cop": {
+    "defBonus": 10
+   }
+  },
+  {
+   "module": 15,
+   "name": "天气/战争迷雾",
+   "duration": "turns",
+   "durationTurns": 1,
+   "d2d": {
+    "weatherImmune": 1
+   },
+   "cop": {
+    "setWeather": 1,
+    "weatherTurns": 1
+   },
+   "scop": {
+    "setWeather": 1,
+    "weatherTurns": 2
+   }
+  }
+ ],
+ "charge": {
+  "damageDealtWeight": 1,
+  "damageTakenWeight": 1,
+  "chargeDivisor": 100
+ },
+ "coUnitsRaw": [
+  "MISSILE_SUB"
+ ]
+}

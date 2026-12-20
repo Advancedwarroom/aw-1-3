@@ -1,0 +1,359 @@
+[gd_scene format=3 uid="uid://mv87fmevdg5m"]
+
+[ext_resource type="Script" uid="uid://m30otufboshw" path="res://Main.gd" id="1_itxqv"]
+[ext_resource type="TileSet" uid="uid://b8ebvnn5xutm4" path="res://asscets/ground.tres" id="2_v0l8b"]
+[ext_resource type="TileSet" uid="uid://c0eafeymufwj5" path="res://asscets/item.tres" id="3_0ha60"]
+[ext_resource type="PackedScene" uid="uid://l5vcjpofibjj" path="res://Prefabs/infantry(1).tscn" id="4_p1hux"]
+[ext_resource type="PackedScene" uid="uid://dpabwwj6tnqnu" path="res://Prefabs/grid.tscn" id="6_4j5ol"]
+[ext_resource type="PackedScene" uid="uid://bvje1xmtbv1xq" path="res://Prefabs/AirPort.tscn" id="6_bmc2w"]
+[ext_resource type="PackedScene" uid="uid://c2hkpjjh5k6uh" path="res://Prefabs/Base.tscn" id="6_gj7ui"]
+[ext_resource type="Texture2D" uid="uid://ndlxc2gl71jc" path="res://art/Buttons/RotateButton.png" id="7_4jm02"]
+[ext_resource type="Script" uid="uid://boq0f4qqwym0k" path="res://spricts/GameManager.cs" id="7_of57s"]
+[ext_resource type="Script" uid="uid://dkq6iykxmb5bp" path="res://spricts/GridManager.cs" id="7_p1hux"]
+[ext_resource type="Texture2D" uid="uid://c7neenls76fxv" path="res://asscets/Buttons/CloseInfoButton.png" id="8_v2gmf"]
+[ext_resource type="PackedScene" uid="uid://cr66i6mwa2dc0" path="res://Prefabs/action_menu.tscn" id="9_tqoya"]
+[ext_resource type="Script" uid="uid://clt14iki82vvh" path="res://spricts/UnitManager.cs" id="11_hybxs"]
+[ext_resource type="PackedScene" uid="uid://dfh33eosbmvkb" path="res://Prefabs/light_tank.tscn" id="14_v2gmf"]
+[ext_resource type="Texture2D" uid="uid://b0daiwiwmmjr0" path="res://asscets/units/Tank/BmTank1.png" id="15_jcbur"]
+[ext_resource type="PackedScene" uid="uid://cd08wmohe3f04" path="res://Prefabs/oozium.tscn" id="15_v2gmf"]
+[ext_resource type="PackedScene" uid="uid://cdo6e1vkxosnx" path="res://Prefabs/mech.tscn" id="16_jcbur"]
+[ext_resource type="PackedScene" uid="uid://capg7o6wbci0p" path="res://Prefabs/Artillery.tscn" id="16_smf0o"]
+[ext_resource type="Texture2D" uid="uid://clx1y2htar6mm" path="res://asscets/units/BMMech1.png" id="17_smf0o"]
+[ext_resource type="Texture2D" uid="uid://cdp2m2kox2c67" path="res://asscets/units/Artillery/BmArtillery1.png" id="17_tv8i1"]
+[ext_resource type="PackedScene" uid="uid://bgvbrjn8potek" path="res://Prefabs/apc.tscn" id="18_fdqew"]
+[ext_resource type="PackedScene" uid="uid://cux8q3tfgyunj" path="res://Prefabs/Rocket.tscn" id="19_0d4pv"]
+[ext_resource type="Script" uid="uid://dpogvqikuptil" path="res://spricts/WeaponManager.cs" id="19_0vlqb"]
+[ext_resource type="PackedScene" uid="uid://da6s11ixdv1oc" path="res://Prefabs/black_cannon.tscn" id="20_gjnwh"]
+[ext_resource type="Script" uid="uid://74y35y84urko" path="res://spricts/TerrainEditor.cs" id="21_gtqqq"]
+[ext_resource type="PackedScene" uid="uid://crx806yfxmm2q" path="res://Prefabs/Recon.tscn" id="22_io27d"]
+[ext_resource type="PackedScene" uid="uid://cehhs3q3wtiud" path="res://Prefabs/Laser.tscn" id="23_gtqqq"]
+[ext_resource type="PackedScene" uid="uid://dbib4olv611fq" path="res://Prefabs/RepairBoat.tscn" id="25_jey2d"]
+[ext_resource type="PackedScene" uid="uid://bnxa6cihdpkhx" path="res://Prefabs/City.tscn" id="25_mjuaj"]
+[ext_resource type="PackedScene" uid="uid://sfbmwapwn124" path="res://Prefabs/AntiAir.tscn" id="25_p8adh"]
+[ext_resource type="Script" uid="uid://b45e5l1rdl2f6" path="res://spricts/FogOfWarManager.cs" id="26_oldxj"]
+[ext_resource type="Script" uid="uid://cu0kmm7m1n6tk" path="res://spricts/CameraTouchController.cs" id="27_camtouch"]
+[ext_resource type="PackedScene" path="res://Prefabs/Flare.tscn" id="28_flareq"]
+[ext_resource type="PackedScene" uid="uid://dt34620naxdc3" path="res://Prefabs/FlyBomb.tscn" id="28_vneqc"]
+[ext_resource type="PackedScene" uid="uid://b2721lm0rscie" path="res://Prefabs/Anti_Tank.tscn" id="29_antitan"]
+[ext_resource type="Script" uid="uid://d2iamvqfi3ida" path="res://spricts/EditorSaveSlots.cs" id="30_216wm"]
+[ext_resource type="Script" uid="uid://ltftlah0etrk" path="res://spricts/CustomConfigUI.cs" id="30_kpobt"]
+[ext_resource type="Script" uid="uid://cppncwnmgkx0v" path="res://spricts/ExtraSave.cs" id="31_216wm"]
+[ext_resource type="PackedScene" uid="uid://kbpull7ec1pg" path="res://Prefabs/large_cannon.tscn" id="34_7xrs8"]
+[ext_resource type="Script" path="res://spricts/WeatherManager.cs" id="98_wmgr"]
+[ext_resource type="Script" path="res://scene/MenuShell.gd" id="99_shell"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mswub"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_smf0o"]
+bg_color = Color(0.7545575, 0.4679699, 0.05228907, 1)
+
+[node name="Main" type="Node2D" unique_id=913760407]
+script = ExtResource("1_itxqv")
+metadata/_edit_horizontal_guides_ = [280.0]
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1462766648]
+tile_set = ExtResource("2_v0l8b")
+
+[node name="Grids" type="Node" parent="." unique_id=261828434]
+
+[node name="TileMapLayer2" type="TileMapLayer" parent="." unique_id=928204701]
+tile_set = ExtResource("2_v0l8b")
+
+[node name="itemTileMap" type="TileMapLayer" parent="." unique_id=1408348659]
+tile_set = ExtResource("3_0ha60")
+
+[node name="GridContainer" type="Node2D" parent="." unique_id=581113479]
+
+[node name="GameManager" type="Node" parent="." unique_id=1869855490 node_paths=PackedStringArray("gridManager", "unitManager", "weaponManager", "fogOfWarManager", "terrainEditor", "victoryPanel", "victoryTitleLabel", "victorySubtitleLabel", "restartButton") groups=["game_manager"]]
+script = ExtResource("7_of57s")
+gridManager = NodePath("../UnitManager/GridManager")
+unitManager = NodePath("../UnitManager")
+weaponManager = NodePath("../WeaponManager")
+fogOfWarManager = NodePath("../FogOfWarManager")
+terrainEditor = NodePath("../CanvasLayer/TerrainEditor")
+victoryPanel = NodePath("../CanvasLayer/VictoryPanel")
+victoryTitleLabel = NodePath("../CanvasLayer/VictoryPanel/VBoxContainer/VictoryTitleLabel")
+victorySubtitleLabel = NodePath("../CanvasLayer/VictoryPanel/VBoxContainer/VictorySubtitleLabel")
+restartButton = NodePath("../CanvasLayer/VictoryPanel/VBoxContainer/RestartButton")
+
+[node name="TurnLabel" type="Label" parent="." unique_id=1494557110]
+offset_right = 240.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.22794175, 1, 0.944938, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_mswub")
+text = "当前回合： - 阶段："
+
+[node name="ActionMenu" parent="." unique_id=507695071 node_paths=PackedStringArray("closeInfoButton", "unitInfoLabel", "rotateButton") groups=["action_menu"] instance=ExtResource("9_tqoya")]
+visible = false
+z_index = 300   # 高于信息面板(200)：按钮不再被盖住
+offset_right = 48.0
+offset_bottom = 72.0
+closeInfoButton = NodePath("../CloseInfoButton")
+unitInfoLabel = NodePath("../UnitInfoLabel")
+rotateButton = NodePath("RotateButton")
+
+[node name="RotateButton" type="Button" parent="ActionMenu" unique_id=1275430591]
+z_index = 100
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 8.0
+text = "旋转"
+icon = ExtResource("7_4jm02")
+language = "zh"
+
+[node name="TurnEndLabel" type="Label" parent="." unique_id=58967810]
+visible = false
+offset_left = 224.0
+offset_top = 112.0
+offset_right = 720.0
+offset_bottom = 480.0
+theme_override_colors/font_color = Color(1, 0.84313726, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 120
+text = "回合结束"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ColorRect" type="ColorRect" parent="TurnEndLabel" unique_id=916972762]
+show_behind_parent = true
+layout_mode = 0
+offset_right = 496.0
+offset_bottom = 368.0
+color = Color(1, 0.6392157, 0, 1)
+
+[node name="UnitManager" type="Node" parent="." unique_id=2145568718 node_paths=PackedStringArray("gridManager", "units") groups=["unit_manager"]]
+script = ExtResource("11_hybxs")
+gridManager = NodePath("GridManager")
+units = NodePath("Units")
+
+[node name="Units" type="Node" parent="UnitManager" unique_id=364518799]
+
+[node name="GridManager" type="Node" parent="UnitManager" unique_id=1082731550 node_paths=PackedStringArray("GridsNode", "unitManager")]
+script = ExtResource("7_p1hux")
+GridsNode = NodePath("../../Grids")
+searchRange = Vector2i(40, 30)
+gridSize = Vector2i(32, 32)
+unitManager = NodePath("..")
+
+[node name="UnitLists" type="RichTextLabel" parent="." unique_id=860954284]
+offset_left = 920.0
+offset_right = 1280.0
+offset_bottom = 140.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/normal_font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_smf0o")
+bbcode_enabled = true
+text = "===单位统计==="
+fit_content = true
+scroll_active = false
+
+[node name="UnitInfoLabel" type="Label" parent="." unique_id=1422306603]
+visible = false
+z_index = 200
+offset_left = 672.0
+offset_right = 920.0
+offset_bottom = 144.0
+theme_override_colors/font_color = Color(0, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 18
+text = "单位信息："
+
+[node name="CloseInfoButton" type="Button" parent="." unique_id=1283087325]
+z_index = 200
+offset_left = 872.0
+offset_right = 920.0
+offset_bottom = 28.0
+icon = ExtResource("8_v2gmf")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=997004957]
+layer = 10
+
+[node name="TerrainEditor" type="Control" parent="CanvasLayer" unique_id=1311251061 node_paths=PackedStringArray("gameManager", "extraSave", "gridManager", "customConfigUI")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("21_gtqqq")
+gameManager = NodePath("../../GameManager")
+extraSave = NodePath("ExtraSave")
+gridManager = NodePath("../../UnitManager/GridManager")
+customConfigUI = NodePath("CustomConfigUI")
+
+[node name="EditorSaveSlots" type="Node" parent="CanvasLayer/TerrainEditor" unique_id=1274376145 node_paths=PackedStringArray("extraSave", "terrainEditor", "gridManager", "gameManager")]
+script = ExtResource("30_216wm")
+extraSave = NodePath("../ExtraSave")
+terrainEditor = NodePath("..")
+gridManager = NodePath("../../../UnitManager/GridManager")
+gameManager = NodePath("../../../GameManager")
+
+[node name="CustomConfigUI" type="Control" parent="CanvasLayer/TerrainEditor" unique_id=1507757296 node_paths=PackedStringArray("extraSave", "terrainEditor", "gameManager", "editorSaveSlots")]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("30_kpobt")
+extraSave = NodePath("../ExtraSave")
+terrainEditor = NodePath("..")
+gameManager = NodePath("../../../GameManager")
+editorSaveSlots = NodePath("../EditorSaveSlots")
+
+[node name="ExtraSave" type="Node" parent="CanvasLayer/TerrainEditor" unique_id=226550216]
+script = ExtResource("31_216wm")
+
+[node name="VictoryPanel" type="Control" parent="CanvasLayer" unique_id=473306802]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="CanvasLayer/VictoryPanel" unique_id=1526732595]
+layout_mode = 0
+color = Color(0.050980393, 0.105882354, 0.16470589, 0.8)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/VictoryPanel" unique_id=1091256372]
+custom_minimum_size = Vector2(400, 200)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -100.0
+offset_right = 200.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="VictoryTitleLabel" type="RichTextLabel" parent="CanvasLayer/VictoryPanel/VBoxContainer" unique_id=171444715]
+layout_mode = 2
+bbcode_enabled = true
+
+[node name="VictorySubtitleLabel" type="RichTextLabel" parent="CanvasLayer/VictoryPanel/VBoxContainer" unique_id=1900491742]
+layout_mode = 2
+bbcode_enabled = true
+
+[node name="RestartButton" type="Button" parent="CanvasLayer/VictoryPanel/VBoxContainer" unique_id=1080707237]
+layout_mode = 2
+text = "\"重来\""
+
+[node name="Blocker" type="ColorRect" parent="CanvasLayer/VictoryPanel" unique_id=651841199]
+layout_mode = 0
+
+[node name="WeaponManager" type="Node" parent="." unique_id=1453903959 node_paths=PackedStringArray("gridManager", "weaponsNode")]
+script = ExtResource("19_0vlqb")
+gridManager = NodePath("../UnitManager/GridManager")
+weaponsNode = NodePath("Weapons")
+
+[node name="Weapons" type="Node" parent="WeaponManager" unique_id=1120507966]
+
+[node name="CameraController" type="Camera2D" parent="." unique_id=37389023]
+position = Vector2(576, 328)
+script = ExtResource("27_camtouch")
+
+[node name="FogOfWarManager" type="Node2D" parent="." unique_id=345027698]
+position = Vector2(-464, -176)
+script = ExtResource("26_oldxj")
+isFogOfWarEnabled = false
+
+[node name="WeatherManager" type="Node" parent="."]
+script = ExtResource("98_wmgr")
+
+[connection signal="pressed" from="CloseInfoButton" to="ActionMenu" method="OnCloseInfoPressed"]
+
+[editable path="UnitManager/Units/Infantry(1)"]
+[editable path="UnitManager/Units/Infantry(2)"]
+[editable path="UnitManager/Units/Infantry(3)"]
+[editable path="UnitManager/Units/Infantry4"]
+[editable path="UnitManager/Units/Infantry5"]
+[editable path="UnitManager/Units/Infantry6"]
+[editable path="UnitManager/Units/Infantry7"]
+[editable path="UnitManager/Units/Oozium"]
+[editable path="UnitManager/Units/Oozium2"]
+[editable path="UnitManager/Units/Mech"]
+[editable path="UnitManager/Units/Mech2"]
+[editable path="UnitManager/Units/LightTank"]
+[editable path="UnitManager/Units/LightTank2"]
+[editable path="UnitManager/Units/LightTank4"]
+[editable path="UnitManager/Units/LightTank3"]
+[editable path="UnitManager/Units/APC1"]
+[editable path="UnitManager/Units/Artillery"]
+[editable path="UnitManager/Units/Recon"]
+[editable path="WeaponManager/Weapons/BlackCannon1"]
+[editable path="WeaponManager/Weapons/BlackCannon2"]
+
+
+[node name="MenuShell" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("99_shell")
+
+[node name="Title" type="Label" parent="MenuShell"]
+offset_left = 60.0
+offset_top = 18.0
+offset_right = 460.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 28
+text = "aw-1-3"
+
+[node name="MenuList" type="VBoxContainer" parent="MenuShell"]
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 400.0
+offset_bottom = 760.0
+theme_override_constants/separation = 10
+
+[node name="Btn_教程关卡" type="Button" parent="MenuShell/MenuList"]
+text = "教程关卡"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_正规战役" type="Button" parent="MenuShell/MenuList"]
+text = "正规战役"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_自定义战役" type="Button" parent="MenuShell/MenuList"]
+text = "自定义战役"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_推演室" type="Button" parent="MenuShell/MenuList"]
+text = "推演室"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_每日拓展挑战" type="Button" parent="MenuShell/MenuList"]
+text = "每日拓展挑战"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_编辑器" type="Button" parent="MenuShell/MenuList"]
+text = "编辑器"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_肉鸽模式" type="Button" parent="MenuShell/MenuList"]
+text = "肉鸽模式"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_图鉴" type="Button" parent="MenuShell/MenuList"]
+text = "图鉴"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_纪念馆" type="Button" parent="MenuShell/MenuList"]
+text = "纪念馆"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_光荣来时路" type="Button" parent="MenuShell/MenuList"]
+text = "光荣来时路"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_商店" type="Button" parent="MenuShell/MenuList"]
+text = "商店"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Btn_设置" type="Button" parent="MenuShell/MenuList"]
+text = "设置"
+custom_minimum_size = Vector2(0, 44)

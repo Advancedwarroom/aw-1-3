@@ -1,0 +1,10 @@
+{
+  "git.enabled": true,
+  "git.autofetch": true,
+  "git.defaultBranchName": "main",
+  "git.confirmSync": true,
+  "git.enableSmartCommit": false,
+  "git.postCommitCommand": "none",
+  "git.showPushSuccessNotification": true,
+  "files.eol": "\n"
+}
