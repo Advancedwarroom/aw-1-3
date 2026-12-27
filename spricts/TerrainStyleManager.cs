@@ -92,9 +92,9 @@ public static class TerrainStyleManager
     /// <summary>按 GridType 取材质: 气候专属地形(沙漠/雪/废土系)强制固定气候调色板, 其余用传入的气候/风格</summary>
     public static ShaderMaterial GetMaterialFor(GridType type, Biome biome, Style style, bool stripLavaLandEdges = true)
     {
-        // Lava 就是 AWDS 的废土海洋：复用同一套海岸/沙滩素材，但固定 DS 废土配色。
+        // Lava 就是 AWDS 的废土海洋：与海洋走同一渲染流程，仅固定 DS 废土配色。
         if (type is GridType.LAVA or GridType.LAVASIDE or GridType.LAVAFOG or GridType.LAVABRIDGE)
-            return GetLavaMaterial(stripLavaLandEdges);
+            return GetLavaMaterial(false);
         if (_cowMap.TryGetValue(type, out var m) && m.fixedBiome.HasValue)
             biome = m.fixedBiome.Value;
         return GetMaterial(biome, style);
@@ -222,8 +222,8 @@ public static class TerrainStyleManager
         // 海洋系: 海滩/礁石/漩涡/陨石/海雾 → 垫开阔海(CoW: SEA)
         GridType.BEACH or GridType.REEF or GridType.WHIRLPOOL or GridType.ROUGH_SEA
         or GridType.METEORITE or GridType.SEAFOG => GridType.SEA,
-        // 岩浆主层会剥离草边/崖壁，因此自身也垫一层纯岩浆，透明处不会露出空底。
-        GridType.LAVA or GridType.LAVASIDE or GridType.LAVAFOG or GridType.LAVABRIDGE => GridType.LAVA,
+        // 岩浆滩等特征地形垫开阔岩浆；岩浆本体与海洋一样直接显示，不重复垫底。
+        GridType.LAVASIDE or GridType.LAVAFOG or GridType.LAVABRIDGE => GridType.LAVA,
         // 气候特征 → 垫对应气候地面(CoW: SNOW/DESERT/WASTE)
         GridType.DESERT_FOREST or GridType.DESERT_FOREST1 or GridType.DESERT_HILL or GridType.DESERT_ROCK or GridType.DESERT_RUINS
         or GridType.DESERT_PIPE or GridType.DESERT_PIPESEAM or GridType.DESERT_BROKENPIPE => GridType.DESERT_GROUND,
@@ -444,6 +444,14 @@ public static class TerrainStyleManager
             $"{root}/{baseName}+0.png",
             $"{root}/{baseName}+mask.png",
             $"{root}/{baseName}+0+mask.png");
+    }
+
+    /// <summary>CoW 海岸陆地覆盖层：sea+clear/snow/waste/desert+方向+mask。</summary>
+    public static string ResolveCowCoastOverlayPath(Biome biome, int directLandMask)
+    {
+        if (directLandMask == 0 || biome == Biome.Rain) return null;
+        string biomeName = biome.ToString().ToLowerInvariant();
+        return FirstExists($"{CowRoot}/sea/sea+{biomeName}{DirectionSuffix(directLandMask)}+mask.png");
     }
 
     private static string DirectionSuffix(int mask) => mask == 0 ? "" : $"+{PlusJoin(mask)}";

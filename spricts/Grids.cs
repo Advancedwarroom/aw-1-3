@@ -978,6 +978,14 @@ public partial class Grids : Node2D
 
     private Sprite2D _cowTerrainSprite = null;
     private Sprite2D _cowBaseSprite = null;
+    private readonly System.Collections.Generic.Dictionary<TerrainStyleManager.Biome, Sprite2D> _cowCoastOverlaySprites = new();
+    private static readonly TerrainStyleManager.Biome[] CoastOverlayBiomes =
+    {
+        TerrainStyleManager.Biome.Clear,
+        TerrainStyleManager.Biome.Snow,
+        TerrainStyleManager.Biome.Waste,
+        TerrainStyleManager.Biome.Desert,
+    };
 
     /// <summary>CoW 风格开启且该地形有映射时, 用编码贴图+调色板材质渲染并压住旧贴图</summary>
     public void UpdateCowTerrainIcon()
@@ -997,6 +1005,8 @@ public partial class Grids : Node2D
 
         // ✅ 基底层(不空底): 特征地形下垫基础地形; 无论主层是否走CoW(漩涡等旧贴图也垫)
         UpdateCowBaseLayer(cowOn);
+        // CoW 原作海岸结构：主海岸图之上，再按邻格陆地类型叠 clear/snow/waste/desert。
+        UpdateCowCoastOverlays(cowOn);
 
         if (!cowOn || !TerrainStyleManager.TryGetCowMapping(gridType, out _, out _))
         {
@@ -1009,9 +1019,6 @@ public partial class Grids : Node2D
         string texPath = hasManualTexture
             ? manualCowTexturePath
             : TerrainStyleManager.ResolveCowTexturePath(gridType, terrainDirection);
-        // 无连接且关闭毛边时直接用纯岩浆；开启毛边则恢复完整的孤立海岸形态。
-        if (!hasManualTexture && gridType == GridType.LAVA && !showLavaLandEdges && (terrainDirection & 0xF) == 0)
-            texPath = TerrainStyleManager.ResolveCowTexturePath(gridType, 0xFF);
         var mat = TerrainStyleManager.GetMaterialFor(gridType,
             (TerrainStyleManager.Biome)cowBakedBiome,
             (TerrainStyleManager.Style)cowBakedStyle,
@@ -1091,6 +1098,80 @@ public partial class Grids : Node2D
         _cowBaseSprite.Texture = tex;
         _cowBaseSprite.Material = mat;
         _cowBaseSprite.Visible = true;
+    }
+
+    /// <summary>
+    /// CoW 原作的第二层海岸：beach/sea 主图并不单独承担邻接陆地外观，
+    /// 还要按 N/E/S/W 的实际陆地类型叠加 sea+clear/snow/waste/desert。
+    /// </summary>
+    private void UpdateCowCoastOverlays(bool cowOn)
+    {
+        bool supported = cowOn && gridType is GridType.SEA or GridType.LAKE or GridType.BEACH
+            or GridType.LAVA or GridType.LAVASIDE;
+        var gm = GetTree()?.GetFirstNodeInGroup("game_manager") as GameManager;
+        var map = gm?.gridManager?.map;
+
+        foreach (var biome in CoastOverlayBiomes)
+        {
+            // 海洋与岩浆使用同一规则：主图已含普通陆地，仅额外覆盖雪、废土和沙漠邻格。
+            int landMask = supported && map != null && biome != TerrainStyleManager.Biome.Clear
+                ? ComputeCoastBiomeMask(map, biome)
+                : 0;
+            string texPath = TerrainStyleManager.ResolveCowCoastOverlayPath(biome, landMask);
+            var tex = texPath != null ? ResourceLoader.Load<Texture2D>(texPath) : null;
+            // 原作 getNeighbourDirectionsPalette：覆盖层使用邻格陆地的调色板，而不是水面自身调色板。
+            var mat = tex == null ? null
+                : TerrainStyleManager.GetMaterial(biome, (TerrainStyleManager.Style)cowBakedStyle);
+
+            if (tex == null || mat == null)
+            {
+                if (_cowCoastOverlaySprites.TryGetValue(biome, out var old) && IsInstanceValid(old))
+                    old.Visible = false;
+                continue;
+            }
+
+            if (!_cowCoastOverlaySprites.TryGetValue(biome, out var sprite) || !IsInstanceValid(sprite))
+            {
+                sprite = new Sprite2D
+                {
+                    Name = $"CowCoastOverlay_{biome}",
+                    Centered = false,
+                    ZIndex = terrainIconZIndex + 1,
+                };
+                AddChild(sprite);
+                _cowCoastOverlaySprites[biome] = sprite;
+            }
+            sprite.Position = new Godot.Vector2((32f - tex.GetWidth()) * 0.5f, 32f - tex.GetHeight());
+            sprite.Texture = tex;
+            sprite.Material = mat;
+            sprite.Visible = true;
+        }
+    }
+
+    private int ComputeCoastBiomeMask(Grids[,] map, TerrainStyleManager.Biome biome)
+    {
+        int w = map.GetLength(0), h = map.GetLength(1), x = GridIndex.X, y = GridIndex.Y;
+        bool Match(int gx, int gy) => gx >= 0 && gx < w && gy >= 0 && gy < h
+            && map[gx, gy] != null && IsCoastLandOfBiome(map[gx, gy].gridType, biome);
+        int mask = 0;
+        if (Match(x, y - 1)) mask |= 1;
+        if (Match(x + 1, y)) mask |= 2;
+        if (Match(x, y + 1)) mask |= 4;
+        if (Match(x - 1, y)) mask |= 8;
+        return mask;
+    }
+
+    private static bool IsCoastLandOfBiome(GridType type, TerrainStyleManager.Biome biome)
+    {
+        // 水面、河流与桥梁不是 CoW 的 PLAINS/SNOW/WASTE/DESERT 陆地覆盖来源。
+        if (TerrainCatalog.IsSeaBased(type) || TerrainCatalog.IsLavaBased(type)
+            || TerrainCatalog.IsBridge(type) || type is GridType.RIVER or GridType.DESERT_TRY_RIVER)
+            return false;
+        string name = type.ToString();
+        if (name.StartsWith("SNOW_", System.StringComparison.Ordinal)) return biome == TerrainStyleManager.Biome.Snow;
+        if (name.StartsWith("WASTE_", System.StringComparison.Ordinal)) return biome == TerrainStyleManager.Biome.Waste;
+        if (name.StartsWith("DESERT_", System.StringComparison.Ordinal)) return biome == TerrainStyleManager.Biome.Desert;
+        return biome == TerrainStyleManager.Biome.Clear;
     }
 
     /// <summary>
