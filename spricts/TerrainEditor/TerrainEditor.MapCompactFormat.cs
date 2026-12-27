@@ -91,6 +91,13 @@ public partial class TerrainEditor
         }
         sb.AppendLine();
 
+        // 可选地形视觉配置；旧地图没有本节时全部使用默认值。
+        sb.AppendLine("=== TV ===");
+        foreach (var grid in gridManager.grids)
+            if (grid != null && grid.showLavaLandEdges)
+                sb.AppendLine($"[{grid.GridIndex.X},{grid.GridIndex.Y}] L:1");
+        sb.AppendLine();
+
         sb.AppendLine("=== U ===");
         if (gameManager?.unitManager?.AllUnits != null)
         {
@@ -302,6 +309,19 @@ public partial class TerrainEditor
                                     if (g != null) g.gridType = NumberToTerrain(num);
                                 }
                             }
+                        }
+                    }
+                }
+                else if (section == "TV")
+                {
+                    var m = System.Text.RegularExpressions.Regex.Match(line, @"\[(\d+),(\d+)\]\s+L:(\d+)");
+                    if (m.Success)
+                    {
+                        int x = int.Parse(m.Groups[1].Value), y = int.Parse(m.Groups[2].Value);
+                        if (x >= 0 && x < gridManager.map.GetLength(0) && y >= 0 && y < gridManager.map.GetLength(1))
+                        {
+                            var g = gridManager.map[x, y];
+                            if (g != null) g.showLavaLandEdges = m.Groups[3].Value == "1";
                         }
                     }
                 }

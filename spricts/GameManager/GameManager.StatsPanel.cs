@@ -63,7 +63,7 @@ public partial class GameManager
         vStyleHover.SetCornerRadiusAll(8);
         valueStatsBtn.AddThemeStyleboxOverride("hover", vStyleHover);
         valueStatsBtn.ZIndex = 200;
-        valueStatsBtn.Pressed += () => { statsMode = StatsMode.Value; UpdateUnitLists(); };
+        valueStatsBtn.Pressed += () => SelectStatsMode(StatsMode.Value);
         canvasLayer.AddChild(valueStatsBtn);
 
         // 单位按钮
@@ -86,7 +86,7 @@ public partial class GameManager
         uStyleHover.SetCornerRadiusAll(8);
         unitStatsBtn.AddThemeStyleboxOverride("hover", uStyleHover);
         unitStatsBtn.ZIndex = 200;
-        unitStatsBtn.Pressed += () => { statsMode = StatsMode.Units; UpdateUnitLists(); };
+        unitStatsBtn.Pressed += () => SelectStatsMode(StatsMode.Units);
         canvasLayer.AddChild(unitStatsBtn);
 
         // 设施按钮
@@ -109,7 +109,7 @@ public partial class GameManager
         fStyleHover.SetCornerRadiusAll(8);
         facilityStatsBtn.AddThemeStyleboxOverride("hover", fStyleHover);
         facilityStatsBtn.ZIndex = 200;
-        facilityStatsBtn.Pressed += () => { statsMode = StatsMode.Facilities; UpdateUnitLists(); };
+        facilityStatsBtn.Pressed += () => SelectStatsMode(StatsMode.Facilities);
         canvasLayer.AddChild(facilityStatsBtn);
 
         // 资金按钮
@@ -132,7 +132,7 @@ public partial class GameManager
         mStyleHover.SetCornerRadiusAll(8);
         fundsStatsBtn.AddThemeStyleboxOverride("hover", mStyleHover);
         fundsStatsBtn.ZIndex = 200;
-        fundsStatsBtn.Pressed += () => { statsMode = StatsMode.Funds; UpdateUnitLists(); };
+        fundsStatsBtn.Pressed += () => SelectStatsMode(StatsMode.Funds);
         canvasLayer.AddChild(fundsStatsBtn);
 
         // ✅ 切换回合按钮（替代右键/三连击）
@@ -158,6 +158,16 @@ public partial class GameManager
         nextPhaseButton.Pressed += () => { NextPhase(); };
         canvasLayer.AddChild(nextPhaseButton);
     }
+
+    private void SelectStatsMode(StatsMode mode)
+    {
+        statsMode = mode;
+        unitListsExpanded = true;
+        if (UnitLists != null) UnitLists.Visible = true;
+        UpdateUnitListsToggleVisual();
+        UpdateUnitLists();
+    }
+
     public void UpdateUnitLists()
     {
 
@@ -516,23 +526,27 @@ public void UpdateFacilityLists()
         UnitLists.Text = text;
     }
 
-    // ========== ✅ 新增：统计面板收缩/展开 ==========
+    // ========== 统计面板收缩/展开（普通启动与 Boot 开局共用） ==========
     private void SetupUnitListsToggle()
     {
-        var mainScene = GetTree().CurrentScene;
         if (UnitLists == null) return;
+        if (unitListsToggleBtn != null && IsInstanceValid(unitListsToggleBtn)) return;
 
-        // 创建收缩按钮
+        var mainScene = GetTree().CurrentScene;
+        var canvasLayer = mainScene?.GetNodeOrNull<CanvasLayer>("CanvasLayer")
+                          ?? FindCanvasLayerNamed(GetTree().Root, "CanvasLayer");
+        if (canvasLayer == null && mainScene == null) return;
+
         unitListsToggleBtn = new Button();
         unitListsToggleBtn.Name = "UnitListsToggleBtn";
         unitListsToggleBtn.SetAnchorsPreset(Control.LayoutPreset.TopRight);
         unitListsToggleBtn.OffsetLeft = -80;
         unitListsToggleBtn.OffsetTop = 0;
-        unitListsToggleBtn.OffsetRight = -20;
+        unitListsToggleBtn.OffsetRight = 0;
         unitListsToggleBtn.OffsetBottom = 32;
-        TranslateGroup.SetText(unitListsToggleBtn, "📊 统计");
         unitListsToggleBtn.AddThemeFontSizeOverride("font_size", 14);
         unitListsToggleBtn.AddThemeColorOverride("font_color", Colors.White);
+        unitListsToggleBtn.ZIndex = 200;
         var btnStyle = new StyleBoxFlat();
         btnStyle.BgColor = new Color(0.2f, 0.4f, 0.6f, 0.9f);
         btnStyle.SetCornerRadiusAll(8);
@@ -541,39 +555,25 @@ public void UpdateFacilityLists()
         btnStyleHover.BgColor = new Color(0.3f, 0.5f, 0.7f, 0.9f);
         btnStyleHover.SetCornerRadiusAll(8);
         unitListsToggleBtn.AddThemeStyleboxOverride("hover", btnStyleHover);
-        // ✅ 把按钮放进 CanvasLayer 中（作为 UI 层，不受相机缩放影响）
-        var canvasLayer = mainScene.GetNodeOrNull<CanvasLayer>("CanvasLayer");
-        if (canvasLayer != null)
-        {
-            canvasLayer.AddChild(unitListsToggleBtn);
-        }
-        else
-        {
-            mainScene.AddChild(unitListsToggleBtn);
-        }
+        if (canvasLayer != null) canvasLayer.AddChild(unitListsToggleBtn);
+        else mainScene.AddChild(unitListsToggleBtn);
 
-        // 点击切换展开/收缩
         unitListsToggleBtn.Pressed += ToggleUnitLists;
-
-        // 初始状态：展开
-        unitListsExpanded = true;
+        unitListsExpanded = UnitLists.Visible;
+        UpdateUnitListsToggleVisual();
     }
 
     private void ToggleUnitLists()
     {
         unitListsExpanded = !unitListsExpanded;
+        if (UnitLists != null) UnitLists.Visible = unitListsExpanded;
+        UpdateUnitListsToggleVisual();
+        if (unitListsExpanded) UpdateUnitLists();
+    }
 
-        if (unitListsExpanded)
-        {
-            // 展开：显示面板
-            UnitLists.Visible = true;
-            TranslateGroup.SetText(unitListsToggleBtn, "📊 统计");
-        }
-        else
-        {
-            // 收缩：隐藏面板
-            UnitLists.Visible = false;
-            TranslateGroup.SetText(unitListsToggleBtn, "📊 统计");
-        }
+    private void UpdateUnitListsToggleVisual()
+    {
+        if (unitListsToggleBtn == null || !IsInstanceValid(unitListsToggleBtn)) return;
+        TranslateGroup.SetText(unitListsToggleBtn, unitListsExpanded ? "✕ 关闭" : "📈 统计");
     }
 }

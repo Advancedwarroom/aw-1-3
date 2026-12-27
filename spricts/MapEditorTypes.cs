@@ -64,4 +64,6 @@ public class EditorActionRecord
     public string oldManualCowTexturePath;
     public bool? newAutoOptimizeDirection;
     public string newManualCowTexturePath;
+    public bool? oldShowLavaLandEdges;
+    public bool? newShowLavaLandEdges;
 }

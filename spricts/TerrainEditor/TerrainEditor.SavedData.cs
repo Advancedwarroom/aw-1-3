@@ -360,6 +360,7 @@ public partial class TerrainEditor
         if (data == null || data.savedTimestamp == 0) return;
 
         grid.gridType = data.gridType;
+        grid.showLavaLandEdges = data.showLavaLandEdges;
         grid.canDestroyUnit = data.canDestroyUnit;
         grid.fixedDamagePerTurn = data.fixedDamagePerTurn;
         grid.fixedAttackPerTurn = data.fixedAttackPerTurn;

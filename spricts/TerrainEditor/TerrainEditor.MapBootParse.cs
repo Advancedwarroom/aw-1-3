@@ -125,6 +125,19 @@ public partial class TerrainEditor
                         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                     }
                 }
+                else if (section == "TV")
+                {
+                    var m = System.Text.RegularExpressions.Regex.Match(line, @"\[(\d+),(\d+)\]\s+L:(\d+)");
+                    if (m.Success)
+                    {
+                        int x = int.Parse(m.Groups[1].Value), y = int.Parse(m.Groups[2].Value);
+                        if (x >= 0 && x < gridManager.map.GetLength(0) && y >= 0 && y < gridManager.map.GetLength(1))
+                        {
+                            var g = gridManager.map[x, y];
+                            if (g != null) g.showLavaLandEdges = m.Groups[3].Value == "1";
+                        }
+                    }
+                }
                 else if (section == "U")
                 {
                     var m = System.Text.RegularExpressions.Regex.Match(line, @"\[(\d+),(\d+)\]\s+(\w+)\s+(\w+)\s+(\d+)(.*)");

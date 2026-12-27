@@ -125,6 +125,7 @@ public partial class ExtraSave
             savedTimestamp = DateTimeOffset.Now.ToUnixTimeSeconds(),
             lastUsedTimestamp = DateTimeOffset.Now.ToUnixTimeSeconds(),
             gridType = grid.gridType,
+            showLavaLandEdges = grid.showLavaLandEdges,
             terrainDefenseBonus = grid.TerrainDefenseBonus,
             canDestroyUnit = grid.canDestroyUnit,
             fixedDamagePerTurn = grid.fixedDamagePerTurn,

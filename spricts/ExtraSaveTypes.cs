@@ -91,6 +91,7 @@ public class SavedGridTerrainData
 
     // 地形基础属性
     public GridType gridType = GridType.GROUND;
+    public bool showLavaLandEdges = false;
     public float terrainDefenseBonus = 0f;
     public bool canDestroyUnit = false;
     public int fixedDamagePerTurn = 0;

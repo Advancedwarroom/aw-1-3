@@ -5,6 +5,7 @@
 shader_type canvas_item;
 
 uniform sampler2D palette_texture : filter_nearest, repeat_disable;
+uniform bool strip_lava_land = false;
 
 void fragment() {
 	vec4 src = texture(TEXTURE, UV);
@@ -12,7 +13,15 @@ void fragment() {
 		COLOR = src;
 	} else {
 		vec2 coord = floor(src.rg * 255.0 / 4.0);
-		vec3 col = texture(palette_texture, (coord + 0.5) / 64.0).rgb;
-		COLOR = vec4(col, 1.0);
+		// 岩浆复用 DS 废土海岸，但不要其中的草边（调色板第 2 行）和崖壁（第 17 行前段）。
+		// 透明区域由 Grids 的纯岩浆基底层接住，不会露黑底。
+		bool grass_edge = strip_lava_land && coord.y == 2.0;
+		bool cliff_edge = strip_lava_land && coord.y == 17.0 && coord.x <= 8.0;
+		if (grass_edge || cliff_edge) {
+			COLOR = vec4(0.0);
+		} else {
+			vec3 col = texture(palette_texture, (coord + 0.5) / 64.0).rgb;
+			COLOR = vec4(col, 1.0);
+		}
 	}
 }

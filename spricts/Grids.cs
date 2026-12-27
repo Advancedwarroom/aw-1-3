@@ -138,6 +138,7 @@ public partial class Grids : Node2D
     [Export] public bool autoOptimizeDirection = true;
     [Export] public string manualCowTexturePath = "";
     private int _lastTerrainDirection = -1;
+    private bool _lastShowLavaLandEdges;
     private Sprite2D _directionVariantSprite = null;
 
     /// <summary>
@@ -147,6 +148,7 @@ public partial class Grids : Node2D
     [ExportGroup("CoW风格烘焙")]
     [Export] public int cowBakedBiome = -1;
     [Export] public int cowBakedStyle = -1;
+    [Export] public bool showLavaLandEdges = false; // 岩浆画笔：true=保留原海岸草边/崖壁，false=剥离
 
     [Export] public int gridVisionRange = 1;
     [Export] public TowerDirection towerDirection = TowerDirection.Up;
@@ -1003,12 +1005,17 @@ public partial class Grids : Node2D
             return;
         }
 
-        string texPath = !string.IsNullOrEmpty(manualCowTexturePath) && ResourceLoader.Exists(manualCowTexturePath)
+        bool hasManualTexture = !string.IsNullOrEmpty(manualCowTexturePath) && ResourceLoader.Exists(manualCowTexturePath);
+        string texPath = hasManualTexture
             ? manualCowTexturePath
             : TerrainStyleManager.ResolveCowTexturePath(gridType, terrainDirection);
+        // 无连接且关闭毛边时直接用纯岩浆；开启毛边则恢复完整的孤立海岸形态。
+        if (!hasManualTexture && gridType == GridType.LAVA && !showLavaLandEdges && (terrainDirection & 0xF) == 0)
+            texPath = TerrainStyleManager.ResolveCowTexturePath(gridType, 0xFF);
         var mat = TerrainStyleManager.GetMaterialFor(gridType,
             (TerrainStyleManager.Biome)cowBakedBiome,
-            (TerrainStyleManager.Style)cowBakedStyle);
+            (TerrainStyleManager.Style)cowBakedStyle,
+            !showLavaLandEdges);
         var tex = texPath != null ? ResourceLoader.Load<Texture2D>(texPath) : null;
         if (tex == null || mat == null)
         {
@@ -1057,12 +1064,13 @@ public partial class Grids : Node2D
                 _cowBaseSprite.Visible = false;
             return;
         }
-        // 海基底用"开阔海"变体(邻接掩码全陆地→land=0)
-        int baseDir = baseType == GridType.SEA ? 0b1111 : 0;
+        // 开阔水面的正交与对角连接都为真，避免基底误带四角岸线。
+        int baseDir = baseType is GridType.SEA or GridType.LAVA ? 0xFF : 0;
         string texPath = TerrainStyleManager.ResolveCowTexturePath(baseType.Value, baseDir);
         var mat = TerrainStyleManager.GetMaterialFor(gridType,
             (TerrainStyleManager.Biome)cowBakedBiome,
-            (TerrainStyleManager.Style)cowBakedStyle);
+            (TerrainStyleManager.Style)cowBakedStyle,
+            false); // 基底始终是完整的纯地形，不重复剥离。
         var tex = texPath != null ? ResourceLoader.Load<Texture2D>(texPath) : null;
         if (tex == null || mat == null)
         {
@@ -1170,7 +1178,10 @@ public partial class Grids : Node2D
     /// </summary>
     public static int ComputeDirectionFromNeighbors(Grids[,] map, int x, int y, GridType type)
     {
-        if (type == GridType.BEACH) return ComputeBeachDirectionMask(map, x, y);
+        if (type is GridType.BEACH or GridType.LAVASIDE) return ComputeBeachDirectionMask(map, x, y, type);
+        if (type is GridType.SEA or GridType.LAKE or GridType.REEF) return ComputeWaterDirectionMask(map, x, y, false);
+        if (type == GridType.LAVA) return ComputeWaterDirectionMask(map, x, y, true);
+        if (type == GridType.RIVER) return ComputeRiverDirectionMask(map, x, y);
         int dir = 0, w = map.GetLength(0), h = map.GetLength(1);
         if (y > 0 && map[x, y - 1] != null && TerrainCatalog.ConnectsTo(type, map[x, y - 1].gridType)) dir |= 1;
         if (x < w - 1 && map[x + 1, y] != null && TerrainCatalog.ConnectsTo(type, map[x + 1, y].gridType)) dir |= 2;
@@ -1178,21 +1189,62 @@ public partial class Grids : Node2D
         if (x > 0 && map[x - 1, y] != null && TerrainCatalog.ConnectsTo(type, map[x - 1, y].gridType)) dir |= 8;
         return dir;
     }
-    private static bool IsSeaBased(GridType t) =>
-        t is GridType.SEA or GridType.REEF or GridType.WHIRLPOOL or GridType.METEORITE or GridType.SEAFOG or GridType.BEACH;
-    public static int ComputeBeachDirectionMask(Grids[,] map, int x, int y)
+
+    // 水面掩码：低四位 N/E/S/W，高四位 NE/NW/SE/SW，均表示该方向仍是同族水面。
+    private static int ComputeWaterDirectionMask(Grids[,] map, int x, int y, bool lava)
     {
         int w = map.GetLength(0), h = map.GetLength(1);
+        bool WaterAt(int gx, int gy)
+        {
+            if (gx < 0 || gx >= w || gy < 0 || gy >= h || map[gx, gy] == null) return false;
+            var type = map[gx, gy].gridType;
+            return lava ? TerrainCatalog.IsLavaBased(type) : TerrainCatalog.IsSeaBased(type);
+        }
+        int direct = 0, diagonal = 0;
+        if (WaterAt(x, y - 1)) direct |= 1;
+        if (WaterAt(x + 1, y)) direct |= 2;
+        if (WaterAt(x, y + 1)) direct |= 4;
+        if (WaterAt(x - 1, y)) direct |= 8;
+        if (WaterAt(x + 1, y - 1)) diagonal |= 1;
+        if (WaterAt(x - 1, y - 1)) diagonal |= 2;
+        if (WaterAt(x + 1, y + 1)) diagonal |= 4;
+        if (WaterAt(x - 1, y + 1)) diagonal |= 8;
+        return direct | (diagonal << 4);
+    }
+
+    private static int ComputeRiverDirectionMask(Grids[,] map, int x, int y)
+    {
+        int w = map.GetLength(0), h = map.GetLength(1);
+        bool RiverAt(int gx, int gy) => gx >= 0 && gx < w && gy >= 0 && gy < h
+            && map[gx, gy] != null && TerrainCatalog.IsRiverConnector(map[gx, gy].gridType);
+        int direct = 0, diagonal = 0;
+        if (RiverAt(x, y - 1)) direct |= 1;
+        if (RiverAt(x + 1, y)) direct |= 2;
+        if (RiverAt(x, y + 1)) direct |= 4;
+        if (RiverAt(x - 1, y)) direct |= 8;
+        // 与原作一致：正交方向已经连通时，不再重复使用对应的对角岸线。
+        if (RiverAt(x + 1, y - 1) && (direct & 0b0011) == 0) diagonal |= 1;
+        if (RiverAt(x - 1, y - 1) && (direct & 0b1001) == 0) diagonal |= 2;
+        if (RiverAt(x + 1, y + 1) && (direct & 0b0110) == 0) diagonal |= 4;
+        if (RiverAt(x - 1, y + 1) && (direct & 0b1100) == 0) diagonal |= 8;
+        return direct | (diagonal << 4);
+    }
+
+    public static int ComputeBeachDirectionMask(Grids[,] map, int x, int y, GridType type = GridType.BEACH)
+    {
+        int w = map.GetLength(0), h = map.GetLength(1);
+        bool lava = type == GridType.LAVASIDE;
+        bool Water(Grids grid) => grid != null && (lava ? TerrainCatalog.IsLavaBased(grid.gridType) : TerrainCatalog.IsSeaBased(grid.gridType));
         Grids At(int gx, int gy) => (gx >= 0 && gx < w && gy >= 0 && gy < h) ? map[gx, gy] : null;
         int land = 0, beach = 0, diag = 0;
-        var n=At(x,y-1); if(n!=null){if(!IsSeaBased(n.gridType))land|=1;if(n.gridType==GridType.BEACH)beach|=1;}
-        var e=At(x+1,y); if(e!=null){if(!IsSeaBased(e.gridType))land|=2;if(e.gridType==GridType.BEACH)beach|=2;}
-        var s=At(x,y+1); if(s!=null){if(!IsSeaBased(s.gridType))land|=4;if(s.gridType==GridType.BEACH)beach|=4;}
-        var wg=At(x-1,y); if(wg!=null){if(!IsSeaBased(wg.gridType))land|=8;if(wg.gridType==GridType.BEACH)beach|=8;}
-        var ne=At(x+1,y-1); if(ne!=null&&!IsSeaBased(ne.gridType))diag|=1;
-        var nw=At(x-1,y-1); if(nw!=null&&!IsSeaBased(nw.gridType))diag|=2;
-        var se=At(x+1,y+1); if(se!=null&&!IsSeaBased(se.gridType))diag|=4;
-        var sw=At(x-1,y+1); if(sw!=null&&!IsSeaBased(sw.gridType))diag|=8;
+        var n=At(x,y-1); if(n!=null){if(!Water(n))land|=1;if(n.gridType==type)beach|=1;}
+        var e=At(x+1,y); if(e!=null){if(!Water(e))land|=2;if(e.gridType==type)beach|=2;}
+        var s=At(x,y+1); if(s!=null){if(!Water(s))land|=4;if(s.gridType==type)beach|=4;}
+        var wg=At(x-1,y); if(wg!=null){if(!Water(wg))land|=8;if(wg.gridType==type)beach|=8;}
+        var ne=At(x+1,y-1); if(ne!=null&&!Water(ne))diag|=1;
+        var nw=At(x-1,y-1); if(nw!=null&&!Water(nw))diag|=2;
+        var se=At(x+1,y+1); if(se!=null&&!Water(se))diag|=4;
+        var sw=At(x-1,y+1); if(sw!=null&&!Water(sw))diag|=8;
         if(land!=0){
             if(land==4&&(beach&1)!=0)beach&=~1;if(land==1&&(beach&4)!=0)beach&=~4;
             if(land==2&&(beach&8)!=0)beach&=~8;if(land==8&&(beach&2)!=0)beach&=~2;
@@ -1200,7 +1252,7 @@ public partial class Grids : Node2D
         }
         bool DiagOk(int d,int a,int b)=>diag==d&&(beach==0||beach==a||beach==b||beach==(a|b));
         if(DiagOk(1,1,2)||DiagOk(2,1,8)||DiagOk(4,2,4)||DiagOk(8,4,8))return beach|(diag<<8);
-        bool SeaAt(int gx,int gy){var t=At(gx,gy);return t==null||IsSeaBased(t.gridType);}
+        bool SeaAt(int gx,int gy){var t=At(gx,gy);return t==null||Water(t);}
         if(!SeaAt(x,y-2))beach&=~1;if(!SeaAt(x,y+2))beach&=~4;
         if(!SeaAt(x+2,y))beach&=~2;if(!SeaAt(x-2,y))beach&=~8;
         return beach;
@@ -1213,10 +1265,11 @@ public partial class Grids : Node2D
 
     public override void _Process(double delta)
     {
-        if (gridType != _lastGridType || terrainDirection != _lastTerrainDirection)
+        if (gridType != _lastGridType || terrainDirection != _lastTerrainDirection || showLavaLandEdges != _lastShowLavaLandEdges)
         {
             _lastGridType = gridType;
             _lastTerrainDirection = terrainDirection;
+            _lastShowLavaLandEdges = showLavaLandEdges;
             UpdateTerrainIcon();
             ApplyCustomTerrainVisual();
         }

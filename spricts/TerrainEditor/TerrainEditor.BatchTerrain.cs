@@ -26,6 +26,9 @@ public partial class TerrainEditor
     private OptionButton variantCountLabel; // 贴图配置计数诊断
     private bool batchVariantAuto = true;
     private string batchVariantTexturePath = "";
+    private bool batchShowLavaLandEdges = false;
+    private Label batchLavaEdgesLabel;
+    private CheckBox batchLavaEdgesCheck;
 
     // ========== ✅ 提取地形功能 ==========
     public SavedGridTerrainData ExtractedTerrain { get; private set; } = null;
@@ -129,6 +132,15 @@ public partial class TerrainEditor
         var rebakeCheck=new CheckBox();rebakeCheck.Position=new Vector2(96,196);rebakeCheck.Size=new Vector2(28,28);
         rebakeCheck.ButtonPressed=refreshNeighborDirectionAfterBrush;rebakeCheck.AddThemeFontSizeOverride("font_size",11);
         rebakeCheck.Toggled+=on=>{refreshNeighborDirectionAfterBrush=on;};batchTerrainPanel.AddChild(rebakeCheck);
+        batchLavaEdgesLabel=new Label();TranslateGroup.SetText(batchLavaEdgesLabel,"🔥 保留毛边");
+        batchLavaEdgesLabel.AddThemeFontSizeOverride("font_size",12);
+        batchLavaEdgesLabel.AddThemeColorOverride("font_color",new Color(0.95f,0.75f,0.55f));
+        batchLavaEdgesLabel.Position=new Vector2(132,200);batchLavaEdgesLabel.Size=new Vector2(122,24);
+        batchTerrainPanel.AddChild(batchLavaEdgesLabel);
+        batchLavaEdgesCheck=new CheckBox();batchLavaEdgesCheck.Position=new Vector2(258,196);batchLavaEdgesCheck.Size=new Vector2(28,28);
+        batchLavaEdgesCheck.ButtonPressed=batchShowLavaLandEdges;
+        batchLavaEdgesCheck.Toggled+=on=>{batchShowLavaLandEdges=on;};batchTerrainPanel.AddChild(batchLavaEdgesCheck);
+        UpdateBatchLavaEdgeOptionVisibility();
         var scroll=new ScrollContainer();
         scroll.Position=new Vector2(10,232);scroll.Size=new Vector2(320,248);
         scroll.HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled;
@@ -221,8 +233,20 @@ public partial class TerrainEditor
         option=new OptionButton();option.Position=new Vector2(96,y);option.Size=new Vector2(228,28);
         option.AddThemeFontSizeOverride("font_size",11);batchTerrainPanel.AddChild(option);
     }
+    private void UpdateBatchLavaEdgeOptionVisibility()
+    {
+        bool visible = batchTerrainType is GridType.LAVA or GridType.LAVASIDE;
+        if (batchLavaEdgesLabel != null) batchLavaEdgesLabel.Visible = visible;
+        if (batchLavaEdgesCheck != null)
+        {
+            batchLavaEdgesCheck.Visible = visible;
+            batchLavaEdgesCheck.ButtonPressed = batchShowLavaLandEdges;
+        }
+    }
+
     private void RebuildBatchVariantOptions()
     {
+        UpdateBatchLavaEdgeOptionVisibility();
         if(batchVariantOption==null)return;
         batchVariantOption.Clear();
         batchVariantOption.AddItem("🔄 自动优化（邻格适配）");
@@ -308,6 +332,7 @@ public partial class TerrainEditor
         if(grid==null)return;
         grid.autoOptimizeDirection=batchVariantAuto;
         grid.manualCowTexturePath=batchVariantAuto?"":batchVariantTexturePath;
+        grid.showLavaLandEdges=batchShowLavaLandEdges;
         var map=gridManager?.map;if(map==null)return;
         grid.RefreshDirectionFromNeighbors(map); // 新放本格始终按“自动优化”画笔设置处理
         if(!refreshNeighborDirectionAfterBrush)return; // 开关只控制既有邻格，不禁止本格放置
@@ -413,6 +438,7 @@ public partial class TerrainEditor
             slotName = "extracted",
             displayName = $"{TranslateGroup.T("提取")}:{grid.gridType}",
             gridType = grid.gridType,
+            showLavaLandEdges = grid.showLavaLandEdges,
             canDestroyUnit = grid.canDestroyUnit,
             fixedDamagePerTurn = grid.fixedDamagePerTurn,
             fixedAttackPerTurn = grid.fixedAttackPerTurn,
@@ -439,6 +465,7 @@ public partial class TerrainEditor
             savedTimestamp = DateTimeOffset.Now.ToUnixTimeSeconds()
         };
         batchTerrainType = grid.gridType;
+        batchShowLavaLandEdges = grid.showLavaLandEdges;
         RebuildBatchVariantOptions();
         if (batchTerrainBtn != null)
             batchTerrainBtn.Text = $"🗺️ {GetTerrainDisplayName(grid.gridType)}";

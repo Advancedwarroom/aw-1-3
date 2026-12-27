@@ -180,6 +180,7 @@ public partial class ExtraSave
             d["savedTimestamp"] = item.savedTimestamp;
             d["lastUsedTimestamp"] = item.lastUsedTimestamp;
             d["gridType"] = (int)item.gridType;
+            d["showLavaLandEdges"] = item.showLavaLandEdges;
             d["terrainDefenseBonus"] = item.terrainDefenseBonus;
             d["canDestroyUnit"] = item.canDestroyUnit;
             d["fixedDamagePerTurn"] = item.fixedDamagePerTurn;
@@ -241,6 +242,7 @@ public partial class ExtraSave
                 savedTimestamp = d.GetValueOrDefault("savedTimestamp", 0).AsInt64(),
                 lastUsedTimestamp = d.GetValueOrDefault("lastUsedTimestamp", 0).AsInt64(),
                 gridType = (GridType)d.GetValueOrDefault("gridType", 0).AsInt32(),
+                showLavaLandEdges = d.GetValueOrDefault("showLavaLandEdges", false).AsBool(),
                 terrainDefenseBonus = d.GetValueOrDefault("terrainDefenseBonus", 0f).AsSingle(),
                 canDestroyUnit = d.GetValueOrDefault("canDestroyUnit", false).AsBool(),
                 fixedDamagePerTurn = d.GetValueOrDefault("fixedDamagePerTurn", 0).AsInt32(),

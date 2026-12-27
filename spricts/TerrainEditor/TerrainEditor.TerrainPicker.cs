@@ -426,15 +426,18 @@ public partial class TerrainEditor
             if (g == null || !IsInstanceValid(g)) continue;
             bool newAuto = batchVariantAuto;
             string lockPath = newAuto ? "" : (batchVariantTexturePath ?? "");
-            if (g.gridType == batchTerrainType && g.autoOptimizeDirection == newAuto && g.manualCowTexturePath == lockPath) continue;
+            if (g.gridType == batchTerrainType && g.autoOptimizeDirection == newAuto && g.manualCowTexturePath == lockPath
+                && g.showLavaLandEdges == batchShowLavaLandEdges) continue;
 
             var old = g.gridType;
             var oldAuto = g.autoOptimizeDirection;
             var oldPath = g.manualCowTexturePath;
+            bool oldLavaEdges = g.showLavaLandEdges;
             g.gridType = batchTerrainType;
             g.BakeCowBrush();
             g.autoOptimizeDirection = newAuto;
             g.manualCowTexturePath = lockPath;
+            g.showLavaLandEdges = batchShowLavaLandEdges;
             // “邻域重算”只控制既有邻格；新放本格仍按自动优化画笔立即适配。
             if (gm?.map != null) g.RefreshDirectionFromNeighbors(gm.map);
             UpdateGridVisual(g);
@@ -449,7 +452,9 @@ public partial class TerrainEditor
                 oldAutoOptimizeDirection = oldAuto,
                 oldManualCowTexturePath = oldPath,
                 newAutoOptimizeDirection = newAuto,
-                newManualCowTexturePath = lockPath
+                newManualCowTexturePath = lockPath,
+                oldShowLavaLandEdges = oldLavaEdges,
+                newShowLavaLandEdges = batchShowLavaLandEdges
             });
             changed++;
         }
@@ -510,12 +515,14 @@ public partial class TerrainEditor
 
             var oldAuto = g.autoOptimizeDirection;
             var oldPath = g.manualCowTexturePath;
+            bool oldLavaEdges = g.showLavaLandEdges;
             bool newAuto = batchVariantAuto;
             string lockPath = newAuto ? "" : (batchVariantTexturePath ?? "");
             g.gridType = newType;
             g.BakeCowBrush();
             g.autoOptimizeDirection = newAuto;
             g.manualCowTexturePath = lockPath;
+            g.showLavaLandEdges = batchShowLavaLandEdges;
             g.RefreshDirectionFromNeighbors(gm.map);
             UpdateGridVisual(g);
             TerrainTarget.SyncGrid(g);
@@ -529,7 +536,9 @@ public partial class TerrainEditor
                 oldAutoOptimizeDirection = oldAuto,
                 oldManualCowTexturePath = oldPath,
                 newAutoOptimizeDirection = newAuto,
-                newManualCowTexturePath = lockPath
+                newManualCowTexturePath = lockPath,
+                oldShowLavaLandEdges = oldLavaEdges,
+                newShowLavaLandEdges = batchShowLavaLandEdges
             });
             changed++;
 

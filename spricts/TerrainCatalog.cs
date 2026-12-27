@@ -39,6 +39,18 @@ public static class TerrainCatalog
 
     public static bool IsWall(GridType type) => type is GridType.WALL or GridType.WEAK_WALL;
 
+    /// <summary>海/湖及其水面特征。海岸判断使用基底族，而不是只认枚举完全相同。</summary>
+    public static bool IsSeaBased(GridType type) => type is
+        GridType.SEA or GridType.LAKE or GridType.BEACH or GridType.REEF or GridType.WHIRLPOOL
+        or GridType.ROUGH_SEA or GridType.SEAFOG or GridType.METEORITE;
+
+    /// <summary>岩浆及其水面特征；LAVASIDE 相当于岩浆族的海滩。</summary>
+    public static bool IsLavaBased(GridType type) => type is
+        GridType.LAVA or GridType.LAVASIDE or GridType.LAVAFOG;
+
+    public static bool IsRiverConnector(GridType type) =>
+        type == GridType.RIVER || IsBridge(type) || IsSeaBased(type);
+
     public static bool IsDestructible(GridType type) =>
         type == GridType.METEORITE || type == GridType.WEAK_WALL || IsWeld(type);
 
@@ -62,6 +74,7 @@ public static class TerrainCatalog
         if ((IsPipeline(source) || IsWeld(source) || IsDestroyedWeld(source))
             && (IsPipeline(neighbor) || IsWeld(neighbor) || IsDestroyedWeld(neighbor))) return true;
         if (IsWall(source) && IsWall(neighbor)) return true;
+        if (source == GridType.RIVER && IsRiverConnector(neighbor)) return true;
         if (source == GridType.PLASMA && neighbor == GridType.METEORITE) return true;
         if (source == GridType.METEORITE && neighbor == GridType.PLASMA) return true;
         return false;

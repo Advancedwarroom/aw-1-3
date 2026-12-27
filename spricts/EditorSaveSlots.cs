@@ -346,6 +346,7 @@ public partial class EditorSaveSlots : Node
             slotName = $"grid_{slotIndex}",
             displayName = grid.gridType.ToString(),
             gridType = grid.gridType,
+            showLavaLandEdges = grid.showLavaLandEdges,
             canDestroyUnit = grid.canDestroyUnit,
             fixedDamagePerTurn = grid.fixedDamagePerTurn,
             fixedAttackPerTurn = grid.fixedAttackPerTurn,
@@ -458,6 +459,7 @@ public partial class EditorSaveSlots : Node
     private void ApplyGridTerrainFromSlot(SavedGridTerrainData data, Grids grid)
     {
         grid.gridType = data.gridType;
+        grid.showLavaLandEdges = data.showLavaLandEdges;
         grid.canDestroyUnit = data.canDestroyUnit;
         grid.fixedDamagePerTurn = data.fixedDamagePerTurn;
         grid.fixedAttackPerTurn = data.fixedAttackPerTurn;

@@ -238,6 +238,7 @@ private void WireBootUiRefs()
     if (UnitLists != null) UnitLists.ZIndex = 200;
     UpdateTurnLabel();
     UpdateUnitLists();
+    SetupUnitListsToggle(); // boot 路径也必须创建；普通路径由 DeferredInit 创建，方法内部防重。
 }
     // GameManager.cs - 在类顶部添加
 // 已移除：三连击/右键切换回合逻辑，改用独立 UI 按钮
