@@ -165,11 +165,23 @@ public partial class TerrainEditor
         };
         batchTerrainPanel.AddChild(extractBtn);
 
-        // 结束放置按钮
+        // 明确的绘制入口：贴图配置不再只保存状态，用户也可以从这里主动开始绘制。
+        var paintBtn = new Button();
+        TranslateGroup.SetText(paintBtn, "🖱️ 开始绘制");
+        paintBtn.CustomMinimumSize = new Vector2(190, 40);
+        paintBtn.Position = new Vector2(20, 565);
+        paintBtn.AddThemeFontSizeOverride("font_size", 14);
+        var paintStyle = new StyleBoxFlat();
+        paintStyle.BgColor = new Color(0.2f, 0.45f, 0.3f, 0.95f);
+        paintStyle.SetCornerRadiusAll(8);
+        paintBtn.AddThemeStyleboxOverride("normal", paintStyle);
+        paintBtn.Pressed += BeginBatchPaintingFromPanel;
+        batchTerrainPanel.AddChild(paintBtn);
+
         var endBtn = new Button();
-        TranslateGroup.SetText(endBtn, "❌ 结束放置");
-        endBtn.CustomMinimumSize = new Vector2(300, 40);
-        endBtn.Position = new Vector2(20, 565);
+        TranslateGroup.SetText(endBtn, "❌ 结束");
+        endBtn.CustomMinimumSize = new Vector2(95, 40);
+        endBtn.Position = new Vector2(220, 565);
         endBtn.AddThemeFontSizeOverride("font_size", 14);
         endBtn.AddThemeColorOverride("font_color", new Color(1f, 0.6f, 0.6f));
         var endStyle = new StyleBoxFlat();
@@ -274,6 +286,22 @@ public partial class TerrainEditor
             batchVariantAuto=false;
             batchVariantTexturePath=batchVariantOption.GetItemMetadata((int)idx).AsString();
         }
+        // 手机端不再要求用户猜测“还要再点一次地形”：选定配置后立即收起面板进入画笔。
+        BeginBatchPaintingFromPanel();
+    }
+
+    private void BeginBatchPaintingFromPanel()
+    {
+        isBatchTerrainMode = true;
+        lastBatchGrid = null;
+        CloseBatchTerrainPanel();
+        isMenuOpen = false; // 面板已收起，必须让地图点击与拖动重新进入画笔管线。
+        UpdateBatchTerrainButtonVisual();
+        string variant = batchVariantAuto
+            ? TranslateGroup.T("自动优化")
+            : System.IO.Path.GetFileNameWithoutExtension(batchVariantTexturePath);
+        spawnHintLabel.Text = $"🖱️ {TranslateGroup.T("正在绘制")}: {GetTerrainDisplayName(batchTerrainType)} · {variant}\n" +
+            TranslateGroup.T("点击或滑动地图铺设，ESC结束");
     }
     private void ApplyBatchDirectionConfig(Grids grid)
     {
@@ -364,11 +392,8 @@ public partial class TerrainEditor
     private void StartBatchTerrainMode(GridType type)
     {
         batchTerrainType = type;
-        isBatchTerrainMode = true;
-        lastBatchGrid = null;
         RebuildBatchVariantOptions();
-        CloseBatchTerrainPanel();
-        UpdateBatchTerrainButtonVisual();
+        BeginBatchPaintingFromPanel();
     }
 
     private void StopBatchTerrainMode()
