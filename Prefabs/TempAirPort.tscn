@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://spricts/TempAirPort.cs" id="1_kxu4x"]
 [ext_resource type="SpriteFrames" path="res://asscets/AnimatedSprite/TempAirport.tres" id="2_kxu4x"]
-[ext_resource type="SpriteFrames" path="res://asscets/AnimatedSprite/TempAirport_base.tres" id="3_base"]
-[ext_resource type="SpriteFrames" path="res://asscets/AnimatedSprite/TempAirport_overlay.tres" id="4_over"]
+[ext_resource type="SpriteFrames" path="res://asscets/AnimatedSprite/TempAirPort_base.tres" id="3_base"]
+[ext_resource type="SpriteFrames" path="res://asscets/AnimatedSprite/TempAirPort_overlay.tres" id="4_over"]
+[ext_resource type="Texture2D" path="res://art/official/TempAirPort_dark_white.png" id="5_white"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bx6pw"]
 size = Vector2(33, 33)
@@ -30,6 +31,9 @@ animation = &"P0X"
 position = Vector2(16, 16)
 visible = false
 sprite_frames = ExtResource("3_base")
+
+[node name="PermanentOverlaySprite" type="Sprite2D" parent="BaseAnimSprite"]
+texture = ExtResource("5_white")
 
 [node name="NormalAnimSprite" type="AnimatedSprite2D" parent="BaseAnimSprite"]
 visible = false

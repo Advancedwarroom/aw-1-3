@@ -51,6 +51,8 @@ public partial class Facility : Node2D
     [Export] public AnimatedSprite2D normalAnimSprite;
     [Export] public Sprite2D baseSprite;
     [Export] public Sprite2D normalSprite;
+    // 可选永久覆盖层：不换色、不闪烁；作为 BaseAnimSprite 的子节点继承定位与缩放。
+    [Export] public Sprite2D permanentOverlaySprite;
 
     [ExportGroup("生产模块")]
     [Export] public bool canProduce = false;
@@ -291,6 +293,12 @@ public partial class Facility : Node2D
         // ✅ 开创人2026-11-11: 递归兜底——四件套场景把覆盖层挂在BaseAnimSprite子级，直接子级找不到会永久掉回旧单层路（Port能紫纯侥幸）
         if (normalAnimSprite == null && baseAnimSprite != null)
             normalAnimSprite = baseAnimSprite.GetNodeOrNull<AnimatedSprite2D>("NormalAnimSprite");
+        if (permanentOverlaySprite == null)
+            permanentOverlaySprite = GetNodeOrNull<Sprite2D>("PermanentOverlaySprite");
+        if (permanentOverlaySprite == null && baseAnimSprite != null)
+            permanentOverlaySprite = baseAnimSprite.GetNodeOrNull<Sprite2D>("PermanentOverlaySprite");
+        if (permanentOverlaySprite == null && baseSprite != null)
+            permanentOverlaySprite = baseSprite.GetNodeOrNull<Sprite2D>("PermanentOverlaySprite");
         if (baseSprite == null)
             baseSprite = GetNodeOrNull<Sprite2D>("BaseSprite");
         if (normalSprite == null)
@@ -308,6 +316,10 @@ public partial class Facility : Node2D
         ForceNearestTextureFilter(normalAnimSprite);
         ForceNearestTextureFilter(baseSprite);
         ForceNearestTextureFilter(normalSprite);
+        ForceNearestTextureFilter(permanentOverlaySprite);
+        // 永久层直接显示原 PNG，不挂调色板材质；可见性由 Base 父节点控制。
+        if (permanentOverlaySprite != null)
+            permanentOverlaySprite.Material = null;
         
         // ✅ 双图层 Sprite2D：把 Normal 层挂到 Base 层下，继承所有变换
         if (baseSprite != null && normalSprite != null && normalSprite.GetParent() != baseSprite)
